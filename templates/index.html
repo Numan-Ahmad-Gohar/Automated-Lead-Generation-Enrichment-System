@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LeadGen AI Pipeline</title>
+    
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+    <!-- Background decorative elements -->
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+
+    <main class="container">
+        <div class="glass-card">
+            
+            <header>
+                <h1>AI Lead Generator</h1>
+                <p>Scrape, clean, and enrich leads automatically.</p>
+            </header>
+
+            <!-- Input Form -->
+            <form id="search-form" class="form-container">
+                <div class="input-group">
+                    <label for="niche">Niche / Target Audience</label>
+                    <input type="text" id="niche" name="niche" placeholder="e.g. SaaS startups, Plumbers" required>
+                </div>
+                
+                <div class="input-group">
+                    <label for="location">Location</label>
+                    <input type="text" id="location" name="location" placeholder="e.g. Austin TX, London" required>
+                </div>
+
+                <button type="submit" id="btn-search" class="btn-primary">
+                    Start Pipeline <span class="icon">🚀</span>
+                </button>
+            </form>
+
+            <!-- Loading State -->
+            <div id="loader" class="loader-container hidden">
+                <div class="spinner"></div>
+                <h3 class="gradient-text">🤖 AI is thinking...</h3>
+                <p>This will take 1-2 minutes. We are simulating human scrolling to avoid bot detection.</p>
+            </div>
+
+            <!-- Success State -->
+            <div id="success" class="success-container hidden">
+                <div class="success-icon">✅</div>
+                <h3>Pipeline Complete!</h3>
+                <p id="result-text">Successfully enriched 10 leads.</p>
+                
+                <a href="/download" class="btn-success">
+                    Download CSV <span class="icon">⬇️</span>
+                </a>
+                
+                <button type="button" id="btn-reset" class="btn-text">Run another search</button>
+            </div>
+
+            <!-- Error State -->
+            <div id="error-box" class="error-container hidden">
+                <p id="error-message">An error occurred.</p>
+            </div>
+
+        </div>
+    </main>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            const form = document.getElementById("search-form");
+            const btnSearch = document.getElementById("btn-search");
+            const loader = document.getElementById("loader");
+            const successView = document.getElementById("success");
+            const errorBox = document.getElementById("error-box");
+            const errorMessage = document.getElementById("error-message");
+            const resultText = document.getElementById("result-text");
+            const btnReset = document.getElementById("btn-reset");
+
+            // Helper to toggle visibility
+            const showElement = (el) => el.classList.remove("hidden");
+            const hideElement = (el) => el.classList.add("hidden");
+
+            form.addEventListener("submit", async (e) => {
+                e.preventDefault();
+                
+                // Reset states
+                hideElement(errorBox);
+                hideElement(form);
+                showElement(loader);
+
+                const niche = document.getElementById("niche").value;
+                const location = document.getElementById("location").value;
+
+                try {
+                    const response = await fetch("/start-search", {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "application/json"
+                        },
+                        body: JSON.stringify({ niche, location })
+                    });
+
+                    const data = await response.json();
+
+                    hideElement(loader);
+
+                    if (response.ok) {
+                        // Success
+                        resultText.textContent = `Successfully scraped and enriched ${data.total_leads} leads.`;
+                        showElement(successView);
+                    } else {
+                        // Backend Error
+                        errorMessage.textContent = data.error || "An unknown error occurred.";
+                        showElement(errorBox);
+                        showElement(form); // show form again so they can retry
+                    }
+
+                } catch (err) {
+                    // Network Error
+                    hideElement(loader);
+                    errorMessage.textContent = "Network error. Make sure the server is running.";
+                    showElement(errorBox);
+                    showElement(form);
+                }
+            });
+
+            // Reset UI
+            btnReset.addEventListener("click", () => {
+                hideElement(successView);
+                showElement(form);
+                form.reset();
+            });
+        });
+    </script>
+</body>
+</html>

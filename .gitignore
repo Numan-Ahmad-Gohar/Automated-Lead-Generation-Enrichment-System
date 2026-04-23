@@ -1,0 +1,25 @@
+# Secrets
+.env
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.Python
+venv/
+.venv/
+*.egg-info/
+dist/
+build/
+
+# Data output (optionally track)
+data/leads_enriched.csv
+data/leads_raw.csv
+
+# Logs
+logs/
+
+# OS
+.DS_Store
+Thumbs.db

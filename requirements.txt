@@ -1,0 +1,31 @@
+# ============================================================
+# Automated Lead Generation & Enrichment System
+# requirements.txt  (verified on Python 3.14 / Windows)
+# ============================================================
+
+# --- Web Scraping ---
+selenium==4.21.0
+webdriver-manager==4.0.1          # Auto-manages ChromeDriver binaries
+fake-useragent==1.5.1             # Randomizes User-Agent headers
+undetected-chromedriver==3.5.5    # Patches Selenium to bypass bot detection
+setuptools                        # Restores distutils removed in Python 3.12+
+
+# --- Data Handling ---
+pandas>=2.0                       # Use --only-binary=:all: if build fails
+openpyxl>=3.1                     # Excel I/O support for Pandas
+
+# --- AI / LLM Integration ---
+openai==1.30.5
+anthropic==0.28.0                 # Alternative: Anthropic Claude API
+tiktoken                          # Token counting (pre-built wheel auto-selected)
+
+# --- Environment & Config ---
+python-dotenv==1.0.1
+
+# --- HTTP, Web App & Utilities ---
+flask==3.0.3
+requests==2.32.3
+tenacity==8.3.0                   # Retry logic with exponential back-off
+
+# --- Logging & Formatting ---
+rich==13.7.1                      # Pretty terminal output / log formatting
